@@ -1,0 +1,260 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxia para Daneysi </title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 24px;
+      background: radial-gradient(circle at center, #1c0408 0%, #09050c 30%, #020208 100%);
+      color: #fff;
+      overflow: hidden;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .scene {
+      width: min(100%, 1000px);
+      aspect-ratio: 1 / 1;
+      perspective: 1500px;
+      position: relative;
+      transform: translateY(-280px);
+    }
+
+    .galaxy {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .galaxy::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255, 90, 30, 0.15), transparent 45%);
+      pointer-events: none;
+    }
+
+    .hearth {
+      position: absolute;
+      inset: 50%;
+      width: 250px;
+      height: 250px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .black-hole {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #29292f 0%, #000 40%, #020202 100%);
+      box-shadow: inset 0 0 40px rgba(255, 0, 0, 0.08), 0 0 60px rgba(255, 24, 0, 0.18);
+      position: relative;
+    }
+
+    .flare {
+      position: absolute;
+      inset: 40px;
+      border-radius: 50%;
+      box-shadow: 0 0 160px 40px rgba(255, 30, 10, 0.08), 0 0 110px 18px rgba(255, 80, 20, 0.12);
+      animation: pulse 3s ease-in-out infinite alternate;
+    }
+
+    .word-layer {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+
+    .word {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-origin: center center;
+      white-space: nowrap;
+      color: #fff;
+      padding: 5px 10px;
+      font-size: clamp(12px, 1.05vw, 18px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      transition: transform 0.22s ease, opacity 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .word:hover,
+    .word.hovered {
+      background: rgba(255, 56, 64, 0.92);
+      color: #fff;
+      transform: scale(1.22);
+      box-shadow: 0 0 18px rgba(255, 90, 90, 0.6);
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #f5f0eb;
+      font-size: 0.95rem;
+      background: rgba(0, 0, 0, 0.32);
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 700px) {
+      .controls {
+        font-size: 0.85rem;
+        padding: 0.5rem 0.85rem;
+      }
+      .hearth {
+        width: 200px;
+        height: 200px;
+      }
+      .black-hole {
+        width: 100px;
+        height: 100px;
+      }
+    }
+
+    @keyframes pulse {
+      from {
+        transform: scale(1);
+        opacity: 0.72;
+      }
+      to {
+        transform: scale(1.14);
+        opacity: 0.94;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="galaxy">
+      <div class="hearth">
+        <div class="black-hole"></div>
+        <div class="flare"></div>
+      </div>
+      <div class="word-layer" aria-label="Palabras alrededor"></div>
+    </div>
+  </div>
+  <script>
+    const WORDS = [];
+
+    const baseWords = [
+      '💖 Mi amor', '😊 Mi sol', '🌎 Mi mundo', '✨ Brillas', '❤️ Te amo', '🔮 Universo',
+      '👑 Reina', '🌫️ Estrella', '🌙 Mi cielo', '🔥 Siempre tú', '😂 Tu risa', '🕊️ Libertad',
+      '💎 Eres todo', '🙏 Gracias', '💞 Cariño', '🌹 Amor eterno', '🤗 Abrazos', '🌸 Esperanza',
+      '🌈 Alegría', '✨ Contigo', '🧸 Ternura', '🍯 Mi razón', '🌙 Mi destino', '📚 Recuerdos',
+      '🌌 Mi paz', '💫 Mi universo', '💗 Mi calma', '❣️ Mi luz', '🍬 Dulzura', '🌻 Mi vida',
+      '🍀 Felicidad', '☀️ Alegría', '🌹 Mi flor', '💜 Eternidad', '✨ Sueños', '✨ Magia',
+      '🎵 Canción', '🔥 Pasión', '⭐ Mi estrella', '🌴 Mi paraíso', '🌅 Amanecer', '🌃 Noche contigo',
+      '🎉 Mi fiesta', '🌙 Inspiración', '🌹 Siempre juntos', '🦋 Mi ternura', '☘️ Mi fortuna', '💎 Mi reflejo'
+    ];
+
+    WORDS.push(...baseWords);
+
+    const layer = document.querySelector('.word-layer');
+    const total = baseWords.length;
+    const words = [];
+
+    function createWord(text, index) {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = text;
+      const phi = Math.acos(1 - 2 * (index + 0.5) / total);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * index;
+      const radius = 230 + (index % 4) * 8;
+      const x = radius * Math.cos(theta) * Math.sin(phi);
+      const y = radius * Math.sin(theta) * Math.sin(phi) * 0.75;
+      const z = radius * Math.cos(phi) * 0.9;
+      words.push({ el: span, x, y, z });
+      layer.appendChild(span);
+      span.addEventListener('pointerenter', () => span.classList.add('hovered'));
+      span.addEventListener('pointerleave', () => span.classList.remove('hovered'));
+    }
+
+    baseWords.forEach(createWord);
+
+    let rotationX = -0.35;
+    let rotationY = 0;
+    let speedX = 0.0007;
+    let speedY = 0.0011;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function updatePositions() {
+      const cosX = Math.cos(rotationX);
+      const sinX = Math.sin(rotationX);
+      const cosY = Math.cos(rotationY);
+      const sinY = Math.sin(rotationY);
+
+      words.forEach(({ el, x, y, z }) => {
+        const rotatedX = x * cosY - z * sinY;
+        const rotatedZ = x * sinY + z * cosY;
+        const rotatedY = y * cosX - rotatedZ * sinX;
+        const finalZ = y * sinX + rotatedZ * cosX;
+        const scale = 0.6 + ((finalZ + 260) / 520) * 0.9;
+        const alpha = 0.25 + ((finalZ + 260) / 520) * 0.75;
+
+        el.style.transform = `translate3d(${rotatedX}px, ${rotatedY}px, ${finalZ}px) scale(${scale})`;
+        el.style.opacity = alpha;
+        el.style.zIndex = Math.round(alpha * 100);
+      });
+    }
+
+    function animate() {
+      if (!dragging) {
+        rotationX += speedX;
+        rotationY += speedY;
+      }
+      updatePositions();
+      requestAnimationFrame(animate);
+    }
+
+    function startDrag(event) {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      event.target.setPointerCapture(event.pointerId);
+    }
+
+    function moveDrag(event) {
+      if (!dragging) return;
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      rotationY += dx * 0.008;
+      rotationX += dy * 0.008;
+      speedX = dy * 0.00008;
+      speedY = dx * 0.00008;
+    }
+
+    function endDrag() {
+      dragging = false;
+    }
+
+    layer.parentElement.addEventListener('pointerdown', startDrag);
+    window.addEventListener('pointermove', moveDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    animate();
+  </script>
+</body>
+</html>
